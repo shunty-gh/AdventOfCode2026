@@ -1,0 +1,6 @@
+@echo off
+echo Building standalone executable for win64...
+dotnet publish -c Release -r win-x64
+
+echo Copying to project root...
+copy .\bin\Release\net8.0\win-x64\publish\fetch-aoc-data.exe ..
