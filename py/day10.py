@@ -1,11 +1,83 @@
 import sys
 from collections import deque
+from queue import PriorityQueue
 
 # https://adventofcode.com/2026/day/10
+# Messy, but it works. Move on...
+
+def state_to_str(state: list[tuple[int, int]]) -> str:
+    return '_'.join(f'{x}_{y}' for x, y in state)
+
+def calculate_heuristics(region: dict[tuple[int, int], str], robots: list[tuple[int, int]], shelters: list[tuple[int, int]]):
+    # Get shortest distances to target from every point in the region
+    result: dict[tuple[int, int], int] = dict()
+    for i, (sx, sy) in enumerate(shelters):
+        q = deque()
+        q.append((sx, sy, 0))
+        while len(q) > 0:
+            cx, cy, steps = q.popleft()
+
+            if (cx, cy) in result:
+                if result[(cx, cy)] <= steps:
+                    continue
+            result[(cx, cy)] = steps
+
+            for dx, dy in [(0,-1), (1,0), (0,1), (-1,0)]:
+                nx, ny = cx + dx, cy + dy
+                if (nx, ny) in region and region[(nx, ny)] != '#':
+                    q.append((nx, ny, steps + 1))
+
+    return result
+
+def get_priority(scores: dict[tuple[int, int], int], state: list[tuple[int, int]]):
+    result = 0
+    for r in state:
+        if scores[r] > result:
+            result = scores[r]
+    return result
+
+# Ugly implementation of A*
+def broadcast_mode(region: dict[tuple[int, int], str], robots: list[tuple[int, int]], shelters: list[tuple[int, int]]):
+    q = PriorityQueue()
+    q.put((0,robots[:]))
+    statestr = state_to_str(robots)
+    targetstr = state_to_str(shelters)
+    cost = dict()
+    cost[statestr] = 0
+    best = sys.maxsize
+    scores = calculate_heuristics(region, robots, shelters)
+    while not q.empty():
+        _,current = q.get()
+        statestr = state_to_str(current)
+        if statestr == targetstr:
+            # print("Found", cost[targetstr])
+            break
+
+        new_cost = cost[statestr] + 1
+        if new_cost >= best:
+            continue
+        for dx, dy in [(0,-1), (1,0), (0,1), (-1,0)]:
+            nextstate = []
+            canmove = False
+            for cx, cy in current:
+                nx, ny = cx + dx, cy + dy
+                if (nx, ny) in region and region[(nx, ny)] != '#':
+                    canmove = True
+                    nextstate.append((nx, ny))
+                else:
+                    # Can't move so stay where we are
+                    nextstate.append((cx, cy))
+
+            if canmove:
+                nextstatestr = state_to_str(nextstate)
+                if nextstatestr not in cost or new_cost < cost[nextstatestr]:
+                    cost[nextstatestr] = new_cost
+                    priority = new_cost + get_priority(scores, nextstate)
+                    q.put((priority, nextstate[:]))
+
+    return cost[targetstr]
 
 def shortest_route(region: dict[tuple[int, int], str], startX: int, startY: int, targetX: int, targetY: int):
-    # Shortest possible route is the manhattan distance
-    mhdistance = abs(startX - targetX) + abs(startY - targetY)
     result = sys.maxsize
 
     (cx, cy) = (startX, startY)
@@ -42,7 +114,7 @@ def solve_region(region, robots, shelters):
         for si,shelter in enumerate(shelters):
             curr_results.append(shortest_route(region, robot[0], robot[1], shelter[0], shelter[1]))
         results.append(curr_results)
-    print(results)
+    # print(results)
     return sum(r for row in results for r in row)
 
 with open(f'../input/day10-input', 'r') as file:
@@ -86,5 +158,10 @@ regions.append((regionId, curr_region))
 part1 = 1
 for i,r in regions:
     part1 *= solve_region(r, allrobots[i], allshelters[i])
-
 print("Day 10 Part 1:", part1)
+
+part2 = 1
+for i,r in regions:
+    part2 *= broadcast_mode(r, allrobots[i], allshelters[i])
+
+print("Day 10 Part 2:", part2)
