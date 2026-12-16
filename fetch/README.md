@@ -3,7 +3,7 @@
 
 This tiny application is a C# program to get the daily input data for the [Advent Of Code](https://adventofcode.com) puzzles.
 
-It can be built and run under Windows or Linux.
+It can be built and run under Windows, Linux, or macOS.
 
 In order to be a good AoC citizen it will only download input data that we haven't already downloaded. Data is located in, and downloaded to, the `<project_root>/input` directory and each day file has a name of the form `day01-input`.
 
@@ -15,14 +15,23 @@ You will need have logged in to the site previously to get data specific to you.
 
 ```sh
 $> cd <project_root_dir>/fetch
-$> ./build-release.sh
+$> ./build-release-linux-x64.sh
 ```
+
+#### macOS
+
+```sh
+$> cd <project_root_dir>/fetch
+$> ./build-release-macos.sh
+```
+
+The macOS script builds for the host architecture (Apple silicon or Intel). Run it on a Mac with the native tools required for .NET Native AOT installed.
 
 #### Windows
 
 ```powershell
 $> cd <project_root_dir>\fetch
-$> .\build-release
+$> .\build-release-win-x64
 ```
 
 This will build a (fairly large) single file program executable and then copy it to the project root directory. From there it can be run from the command line as normal.
@@ -31,7 +40,7 @@ This will build a (fairly large) single file program executable and then copy it
 
 After building the program using the supplied script/batch file:
 
-#### Linux
+#### Linux and macOS
 
 ```sh
 $> cd <project_root_dir>
@@ -45,7 +54,7 @@ $> cd <project_root_dir>
 $> .\fetch-aoc-data <day_no> [year=<year_no>]
 ```
 
-Alternatively it can be run from within the `fetch` directory using the `dotnet` command line (in Windows or Linux):
+Alternatively it can be run from within the `fetch` directory using the `dotnet` command line:
 
 ```
 $> dotnet run <day_no> [year=<year_no>]
