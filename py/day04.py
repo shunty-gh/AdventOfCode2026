@@ -1,5 +1,7 @@
 import sys
 
+# https://adventofcode.com/2026/day/4
+
 def is_match(src, tgt):
     slen = len(src)
     fixed_colours = {i: c for i, c in enumerate(src) if c != '?'}
